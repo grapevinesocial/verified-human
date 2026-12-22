@@ -1,0 +1,20 @@
+{
+  "files": [
+    {
+      "path": "verifier/credential.js",
+      "sha256": "0x478d143a126e1acd9d0fe4ab84df122324feff8a58a16251de5609d5b704866d"
+    },
+    {
+      "path": "verifier/record.js",
+      "sha256": "0x68194bf7b505e454804730db9ffd029451e07b40caf03cbf34d841cb28c7a17d"
+    },
+    {
+      "path": "verifier/verify.js",
+      "sha256": "0xfcb2befc60e27b397ed7e1c9c05426f91398d43893acca0cec29a0351b3538df"
+    },
+    {
+      "path": "verify-page/checker.js",
+      "sha256": "0xf8b91b61c3f5ce06ca3a9b52f1a9048ff9128d9a998ec7d641826d9e7d0a047b"
+    }
+  ]
+}

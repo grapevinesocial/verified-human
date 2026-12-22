@@ -1,0 +1,24 @@
+{
+  "84532": [
+    "https://base-sepolia-rpc.publicnode.com",
+    "https://base-sepolia.drpc.org",
+    "https://base-sepolia.gateway.tenderly.co",
+    "https://sepolia.base.org"
+  ],
+  "80002": [
+    "https://polygon-amoy-bor-rpc.publicnode.com",
+    "https://polygon-amoy.drpc.org",
+    "https://polygon-amoy.gateway.tenderly.co"
+  ],
+  "8453": [
+    "https://base-rpc.publicnode.com",
+    "https://base.drpc.org",
+    "https://base.gateway.tenderly.co",
+    "https://mainnet.base.org"
+  ],
+  "137": [
+    "https://polygon-bor-rpc.publicnode.com",
+    "https://polygon.drpc.org",
+    "https://polygon.gateway.tenderly.co"
+  ]
+}

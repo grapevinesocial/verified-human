@@ -1,0 +1,25 @@
+# Every change: the tests (the guide's examples among them) and the repository check.
+# No packages are installed: the verifier and its tests need Node.js only.
+name: checks
+on:
+  push:
+    # The records branch holds only the mirrored batch files (tools/mirror.js checks each one
+    # against both chains before it is written); the checks run on main and every other branch.
+    branches-ignore: [records]
+  pull_request:
+# Actions are pinned by commit (the same two as mirror.yml), so a moved tag cannot change what runs.
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: npm run check

@@ -1,0 +1,14 @@
+{
+  "about": "The fingerprint of each environment's credential signing key: SHA-256 of the public key's SPKI DER. A copy of contracts/deployments.json HVSKeys.<env>.signingKeyFingerprint in GrapeVine Social's repository; a test there keeps the two equal.",
+  "keys": {
+    "dev": {
+      "signingKeyFingerprint": "0x375be11ac306e0d7b07d7aef1294d73016baa74f23730ed5e1a272f272ee5831"
+    },
+    "stg": {
+      "signingKeyFingerprint": "0x4fe5d1c2f58897fe4da0653699c41773d79359a01e44f27ecd7098baf36b3760"
+    },
+    "prd": {
+      "signingKeyFingerprint": "0x39ffdb45ddbcaafc88006c63893cebb08bff79c572b8739dabf3c2901da133b6"
+    }
+  }
+}

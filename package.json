@@ -1,0 +1,13 @@
+{
+  "name": "grapevine-social-verify",
+  "private": true,
+  "license": "MIT",
+  "description": "Check a GrapeVine Social Verified Human credential yourself.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/guide.test.js test/verifier.test.js test/rules.test.js test/repo.test.js test/mirror.test.js",
+    "mirror": "node tools/mirror.js",
+    "check": "node tools/check-repo.js",
+    "verify": "node verifier/verify.js"
+  }
+}

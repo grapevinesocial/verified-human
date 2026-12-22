@@ -1,0 +1,36 @@
+# The mirror (task 359): every daily batch file the two chains hold, copied to the `records` branch.
+#
+# Every six hours, and by hand. It reads only public addresses (the chains through pinned/endpoints.json,
+# the files from the record CDN in pinned/record-source.json), checks each file against BOTH chains
+# (tools/mirror.js), and pushes what passed to the records branch, never forced. A file that is not
+# the one both chains hold is refused: it is not committed, and the run ends red with the day and the
+# reason in its log. GitHub e-mails the owner about a failed scheduled run.
+#
+# No stored secret of any kind: the push uses this workflow's own token, allowed to write by the
+# permission below. The records branch is protected against force pushes and deletion; main keeps
+# its own review rule, and this workflow never writes to it.
+name: mirror
+on:
+  schedule:
+    - cron: '30 2,8,14,20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: main
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Mirror the days both chains hold
+        env:
+          MIRROR_ENV: ${{ vars.MIRROR_ENV }}
+        run: bash tools/mirror-run.sh

@@ -1,0 +1,26 @@
+{
+  "dev": {
+    "a": {
+      "chainId": 31337,
+      "label": "Example A",
+      "contracts": [
+        {
+          "address": "0xbbf6fd7d1f9b7b8f9d9e8e48f248dae8ed585513",
+          "firstDay": 23741
+        }
+      ]
+    },
+    "b": {
+      "chainId": 31337,
+      "label": "Example B",
+      "contracts": [
+        {
+          "address": "0x5fa7e02ae1fc7803344706ec87dde5e464ac8b37",
+          "firstDay": 23741
+        }
+      ]
+    }
+  },
+  "stg": null,
+  "prd": null
+}

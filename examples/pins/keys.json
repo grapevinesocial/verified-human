@@ -1,0 +1,8 @@
+{
+  "about": "The examples' signing key (examples/keys/dev.pem). Not GrapeVine Social's.",
+  "keys": {
+    "dev": {
+      "signingKeyFingerprint": "0x190a733e5b233ca09b0a9fb7beed7f26d743cb3cd8fc03455bf452530efb16a4"
+    }
+  }
+}

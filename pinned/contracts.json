@@ -1,0 +1,28 @@
+{
+  "dev": {
+    "base": {
+      "chainId": 84532,
+      "label": "Base Sepolia",
+      "explorer": "https://sepolia.basescan.org",
+      "contracts": [
+        {
+          "address": "0xb4b9b5abe58e1ac14a1c687775719888965fabc6",
+          "firstDay": 20771
+        }
+      ]
+    },
+    "polygon": {
+      "chainId": 80002,
+      "label": "Polygon Amoy",
+      "explorer": "https://amoy.polygonscan.com",
+      "contracts": [
+        {
+          "address": "0x617b62c1488c018d54fd332a7fb83c87f9ec75b5",
+          "firstDay": 20771
+        }
+      ]
+    }
+  },
+  "stg": null,
+  "prd": null
+}

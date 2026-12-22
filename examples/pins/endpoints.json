@@ -1,0 +1,7 @@
+{
+  "31337": [
+    "https://example-1.example/rpc",
+    "https://example-2.example/rpc",
+    "https://example-3.example/rpc"
+  ]
+}
