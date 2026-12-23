@@ -5,8 +5,13 @@
  * account and no question to GrapeVine Social's servers. The only questions asked are reads of
  * the two public blockchains, through public endpoints run by different operators.
  *
- *   node verifier/verify.js --credential <file> --salt <64 hex> --batch-dir <dir> [--env prd]
+ *   node verifier/verify.js --credential <file> --batch-dir <dir> [--salt <64 hex>] [--env prd]
  *        [--key <pem>] [--public-id <id> --link-salt <64 hex>] [--at <ISO time>]
+ *
+ * THE FILE is a credential, or the credential file a holder exports from the app: a proof bundle
+ * (format gvs-proof-bundle-v1) with the credential and its salt in it. With a bundle that carries
+ * its salt, no --salt is needed; a --salt or --salt-file given on the command line is used in
+ * place of the one in the file.
  *
  * WHAT IS CHECKED, in this order (guide/GUIDE.md says each step in full):
  *   FORMAT      every field of a credential v1, and nothing else, for the environment asked about
@@ -17,7 +22,8 @@
  *               for the batch file)
  *   SIGNATURE   ECDSA P-256 over the purpose prefix and the canonical credential; low s only
  *   EXPIRY      not expired, and not issued after the time checked
- *   ENTRY       worked out from the credential and its salt. Never taken from anywhere else.
+ *   ENTRY       worked out from the credential and its salt (given, or the one in the holder's
+ *               file). Never taken from anywhere else.
  *   BATCH FILE  the day's published file lists the entry; its hash is the one the record holds
  *   CHAINS      on EACH chain, through the pinned contract only: the record of that day names the
  *               credential's key, or a key published after it (a day the key was replaced on), and
@@ -47,7 +53,7 @@ const checker = require('../verify-page/checker.js');
 const REPO = path.join(__dirname, '..');
 const EXIT = { VALID: 0, INVALID: 1, INCOMPLETE: 2 };
 const HEX32 = /^0x[0-9a-f]{64}$/;
-const USAGE = 'usage: node verifier/verify.js --credential <file> --salt <64 hex> --batch-dir <dir> [--env prd] [--key <pem>] [--public-id <id> --link-salt <64 hex>] [--at <ISO time>]';
+const USAGE = 'usage: node verifier/verify.js --credential <file> --batch-dir <dir> [--salt <64 hex>] [--env prd] [--key <pem>] [--public-id <id> --link-salt <64 hex>] [--at <ISO time>]';
 const FLAGS = new Set(['--credential', '--salt', '--salt-file', '--batch-dir', '--env', '--key', '--public-id', '--link-salt', '--at', '--pins', '--chain-answers']);
 
 class Stop extends Error {
@@ -160,8 +166,11 @@ async function verify(argv, say, options = {}) {
     // ── FORMAT ──
     if (!a['--credential']) throw incomplete(`no --credential. ${USAGE}`);
     let credential = readJson(a['--credential'], 'credential file');
+    // The salt a holder's exported file carries (undefined: the file has none).
+    let saltInFile;
     if (credential && credential.format === 'gvs-proof-bundle-v1') {
         say('  (a proof bundle: its credential is checked; the Apple evidence in it is not checked by this verifier)');
+        if (credential.salt !== undefined && credential.salt !== null) saltInFile = credential.salt;
         credential = credential.credential;
     }
     const problems = C.contentProblems(credential, env);
@@ -216,13 +225,19 @@ async function verify(argv, say, options = {}) {
     if (!saltText && a['--salt-file']) {
         try { saltText = fs.readFileSync(a['--salt-file'], 'utf8'); } catch (e) { throw incomplete(`cannot read ${a['--salt-file']}`); }
     }
+    // A salt given on the command line is used in place of the one in the file.
+    const fromFile = !saltText && saltInFile !== undefined;
+    if (fromFile) {
+        if (typeof saltInFile !== 'string') throw incomplete('the salt in the file is not text');
+        saltText = saltInFile;
+    }
     if (!saltText) {
         say('  ENTRY        NOT CHECKED: no salt');
         throw incomplete('without the credential\'s salt (the holder has it) its entry cannot be worked out, so the record cannot be checked');
     }
     let entry;
     try { entry = C.entryOf(credential, saltText); } catch (e) { throw incomplete(e.message); }
-    say('  ENTRY        ok   worked out from the credential and its salt');
+    say(`  ENTRY        ok   worked out from the credential and ${fromFile ? 'the salt in the file' : 'its salt'}`);
 
     // ── BATCH FILES ──
     if (!a['--batch-dir']) throw incomplete('no --batch-dir: the published batch files are needed to find the entry and the revocations');

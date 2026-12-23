@@ -21,7 +21,7 @@ checks:
 
 It also carries the same in one signed sentence (`statement`). It says nothing else about the
 person: no name, no account id, no public ID. The `subject` field is a salted hash; without the
-salt, which only the holder has, it names nobody.
+salt, which only the holder has (it is in the credential file the holder exports), it names nobody.
 
 A credential is good for at most one year (`expires`).
 
@@ -87,13 +87,21 @@ so on every run.
 
 ## Running it on a real credential
 
-You need the credential (a `.json` file, or a proof bundle), its salt (64 hex characters; the
-holder has it), and the published batch files of every day from the contract's first day to today
-in one folder.
+You need the holder's credential file, and the published batch files of every day from the
+contract's first day to today in one folder.
+
+The credential file is what the holder exports from the GrapeVine Social app ("Export credential
+file", on the Public record screen): one `.json` file, a proof bundle, that holds the credential,
+its salt, and Apple's App Attest evidence for the device it was made on. This verifier checks the
+credential in it. It does not check the Apple evidence.
 
 ```
-node verifier/verify.js --credential credential.json --salt <64 hex> --batch-dir batches/
+node verifier/verify.js --credential verified-human.json --batch-dir batches/
 ```
+
+A credential on its own (a `.json` file without its salt) needs its salt beside it, 64 hex
+characters: `--salt <64 hex>` or `--salt-file <file>`. A salt given this way is used in place of
+the one in the file.
 
 Add `--public-id <id> --link-salt <64 hex>` to also check that a public link belongs to the
 credential.
@@ -111,6 +119,16 @@ A good credential:
 node verifier/verify.js --env dev --pins examples/pins --chain-answers examples/chain-answers.json \
   --key examples/keys/dev.pem --at 2035-01-04T00:00:00.000Z --batch-dir examples/batches \
   --credential examples/credential-a.json --salt-file examples/credential-a.salt
+```
+
+The same credential as the file a holder exports: the credential and its salt in one file, so no
+salt is given. (The example file carries no Apple evidence: the examples are not from a phone.)
+
+<!-- example credential-file: exit 0, last line starts "VALID: recorded on 2035-01-01 on Example A and Example B, not revoked" -->
+```sh
+node verifier/verify.js --env dev --pins examples/pins --chain-answers examples/chain-answers.json \
+  --key examples/keys/dev.pem --at 2035-01-04T00:00:00.000Z --batch-dir examples/batches \
+  --credential examples/credential-file-a.json
 ```
 
 A credential that was revoked two days after it was recorded:

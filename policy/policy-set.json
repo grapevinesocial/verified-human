@@ -10,7 +10,7 @@
     },
     {
       "path": "verifier/verify.js",
-      "sha256": "0xfcb2befc60e27b397ed7e1c9c05426f91398d43893acca0cec29a0351b3538df"
+      "sha256": "0xa16e132fa9eb60ab8d419e4f3fb7d9706946654b1613887118972cafd4fbd9d7"
     },
     {
       "path": "verify-page/checker.js",
