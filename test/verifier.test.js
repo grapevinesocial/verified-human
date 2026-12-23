@@ -156,6 +156,77 @@ test('a proof bundle is checked by its credential, and says the Apple evidence i
     assert.ok(lines.some((l) => l.includes('the Apple evidence in it is not checked')));
 });
 
+// ── the holder's exported file: a proof bundle with the credential's salt in it ──
+const saltA = fs.readFileSync(exFile('credential-a.salt'), 'utf8').trim();
+const fileOf = (over = {}) => ({ format: 'gvs-proof-bundle-v1', credential: credentialA, appleEvidence: null, salt: saltA, ...over });
+const ENTRY_FROM_FILE = '  ENTRY        ok   worked out from the credential and the salt in the file';
+const ENTRY_FROM_FLAG = '  ENTRY        ok   worked out from the credential and its salt';
+
+test('the holder\'s file is checked with the salt in it, with no salt given, and the answer says where the salt came from', async () => {
+    const { code, lines, last } = await run(argv({ '--salt-file': null, '--credential': writeJson(tmp(), 'f.json', fileOf()) }));
+    assert.strictEqual(code, 0, lines.join('\n'));
+    assert.match(last, /^VALID: recorded on 2035-01-01 /);
+    assert.ok(lines.includes(ENTRY_FROM_FILE), lines.join('\n'));
+    assert.ok(!lines.includes(ENTRY_FROM_FLAG));
+    assert.ok(lines.some((l) => l.includes('the Apple evidence in it is not checked')));
+});
+
+test('the example file is the first example\'s credential and its salt, in one file', async () => {
+    assert.deepStrictEqual(JSON.parse(fs.readFileSync(exFile('credential-file-a.json'), 'utf8')), fileOf());
+    const { code, last } = await run(argv({ '--salt-file': null, '--credential': exFile('credential-file-a.json') }));
+    assert.strictEqual(code, 0);
+    assert.match(last, /^VALID: /);
+});
+
+test('a file whose salt is not the credential\'s is never VALID: its entry is in no record', async () => {
+    const other = saltA.replace(/^../, saltA.startsWith('ab') ? 'cd' : 'ab');
+    const { code, lines, last } = await run(argv({ '--salt-file': null, '--credential': writeJson(tmp(), 'f.json', fileOf({ salt: other })) }));
+    assert.notStrictEqual(code, 0, lines.join('\n'));
+    assert.doesNotMatch(last, /^VALID/);
+    // the same answer as that salt given on the command line: the file is no other way in
+    const flag = await run(argv({ '--salt-file': null, '--salt': other }));
+    assert.deepStrictEqual([code, last], [flag.code, flag.last]);
+});
+
+test('a salt in the file that is not text, or not 64 hex, is INCOMPLETE; none at all is "no salt"', async () => {
+    for (const salt of [7, true, { hex: saltA }, [saltA]]) {
+        const { code, last } = await run(argv({ '--salt-file': null, '--credential': writeJson(tmp(), 'f.json', fileOf({ salt })) }));
+        assert.strictEqual(code, 2, JSON.stringify(salt));
+        assert.strictEqual(last, 'INCOMPLETE: the salt in the file is not text', JSON.stringify(salt));
+    }
+    for (const salt of ['xyz', saltA.slice(2), `${saltA}00`, `0x${saltA}`]) {
+        const { code, last } = await run(argv({ '--salt-file': null, '--credential': writeJson(tmp(), 'f.json', fileOf({ salt })) }));
+        assert.strictEqual(code, 2, salt.length);
+        assert.strictEqual(last, 'INCOMPLETE: the salt must be 64 hex characters (32 bytes)');
+    }
+    for (const bundle of [fileOf({ salt: null }), fileOf({ salt: '' }), (({ salt, ...rest }) => rest)(fileOf())]) {
+        const { code, lines, last } = await run(argv({ '--salt-file': null, '--credential': writeJson(tmp(), 'f.json', bundle) }));
+        assert.strictEqual(code, 2);
+        assert.match(last, /^INCOMPLETE: without the credential's salt/);
+        assert.ok(lines.includes('  ENTRY        NOT CHECKED: no salt'));
+    }
+});
+
+test('a salt given on the command line is used in place of the one in the file', async () => {
+    const other = saltA.replace(/^../, saltA.startsWith('ab') ? 'cd' : 'ab');
+    // the file's salt is wrong, the given one is right: VALID, by the given one
+    let r = await run(argv({ '--credential': writeJson(tmp(), 'f.json', fileOf({ salt: other })) }));
+    assert.strictEqual(r.code, 0, r.lines.join('\n'));
+    assert.ok(r.lines.includes(ENTRY_FROM_FLAG) && !r.lines.includes(ENTRY_FROM_FILE));
+    r = await run(argv({ '--salt-file': null, '--salt': saltA, '--credential': writeJson(tmp(), 'f.json', fileOf({ salt: 7 })) }));
+    assert.strictEqual(r.code, 0, r.lines.join('\n'));
+    // the file's salt is right, the given one is wrong: never VALID
+    r = await run(argv({ '--salt-file': null, '--salt': other, '--credential': writeJson(tmp(), 'f.json', fileOf()) }));
+    assert.notStrictEqual(r.code, 0);
+    assert.doesNotMatch(r.last, /^VALID/);
+});
+
+test('a salt is read from a bundle only: beside a bare credential it is one field too many', async () => {
+    const { code, last } = await run(argv({ '--salt-file': null, '--credential': writeJson(tmp(), 'c.json', { ...credentialA, salt: saltA }) }));
+    assert.strictEqual(code, 1);
+    assert.match(last, /^INVALID: FORMAT: /);
+});
+
 test('arguments: an unknown one, a missing value, a link without its salt, no batch folder: INCOMPLETE', async () => {
     for (const args of [[...argv(), '--whatever', 'x'], [...argv(), '--salt'], [...argv(), '--public-id', 'AAAAAAAAAAAAAAAAAAAAAA'], argv({ '--batch-dir': null })]) {
         const { code, last } = await run(args);

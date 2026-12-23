@@ -20,8 +20,8 @@ async function run(argv) {
 }
 
 test('the guide holds its examples: a good credential, and every way one is refused', () => {
-    assert.ok(examples.length >= 8, `${examples.length} examples`);
-    for (const name of ['valid', 'revoked', 'edited', 'other-environment', 'other-key', 'wrong-purpose', 'expired', 'no-salt']) {
+    assert.ok(examples.length >= 9, `${examples.length} examples`);
+    for (const name of ['valid', 'credential-file', 'revoked', 'edited', 'other-environment', 'other-key', 'wrong-purpose', 'expired', 'no-salt']) {
         assert.ok(examples.some((e) => e.name === name), `the guide has the example ${name}`);
     }
 });

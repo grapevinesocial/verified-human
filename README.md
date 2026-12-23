@@ -9,8 +9,12 @@ Start with [guide/GUIDE.md](guide/GUIDE.md): what a credential says, every step 
 examples you can run.
 
 ```
-node verifier/verify.js --credential credential.json --salt <64 hex> --batch-dir batches/
+node verifier/verify.js --credential verified-human.json --batch-dir batches/
 ```
+
+`verified-human.json` is the credential file a holder exports from the GrapeVine Social app. It
+holds the credential and its salt. A credential without its salt in the file needs
+`--salt <64 hex>` as well.
 
 Node.js 20 or later, and nothing else: no packages to install.
 
@@ -36,7 +40,7 @@ repository's `records` branch, one file a day, `records/<date>.json`:
 
 ```
 git clone --branch records --single-branch --depth 1 <this repository's address> records-branch
-node verifier/verify.js --credential credential.json --salt <64 hex> --batch-dir records-branch/records/
+node verifier/verify.js --credential verified-human.json --batch-dir records-branch/records/
 ```
 
 The job in `.github/workflows/mirror.yml` adds them, four times a day. For each day both chains
