@@ -24,6 +24,7 @@ Node.js 20 or later, and nothing else: no packages to install.
 |---|---|
 | `verifier/` | the verifier: `verify.js` (the command), `credential.js` (the credential's rules), `record.js` (the batch file and the tree) |
 | `guide/` | the guide. Its examples are run as tests on every change. |
+| `claims/` | `CLAIMS.md`: what GrapeVine Social says to people in its app, on its website, on the pages and in the messages its servers send, and in this repository, sentence by sentence, each with the place it is shown and a way to check it. A program writes it from GrapeVine Social's register of its public sentences. |
 | `pinned/` | what the verifier trusts: the contracts on each chain (`contracts.json`), the public endpoints (`endpoints.json`), and the fingerprint of each environment's signing key (`keys.json`); and the address each environment's batch files are copied from (`record-source.json`) |
 | `keys/` | the public signing key of each environment, `<env>.pem`, and of each key it replaced, `<env>-<fingerprint>.pem`. Each must have the fingerprint pinned or listed as retired in `pinned/keys.json`; the repository check refuses one that does not. |
 | `contracts/` | the source of the contract that holds the daily records, and the compiler settings it is built with |

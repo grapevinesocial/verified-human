@@ -23,6 +23,18 @@ It also carries the same in one signed sentence (`statement`). It says nothing e
 person: no name, no account id, no public ID. The `subject` field is a salted hash; without the
 salt, which only the holder has (it is in the credential file the holder exports), it names nobody.
 
+What a credential does not show:
+
+- It does not check who the person is: no name, document or government ID is checked.
+- It does not show that a person holds only one account: someone with two Apple devices and two
+  Apple or Google identities can verify two accounts.
+- Not ban-evasion resistance. A new device with a different Apple or Google identity produces a
+  new, independently valid credential.
+- Face ID or Touch ID runs on the device. No face or fingerprint data is captured, sent or stored
+  by GrapeVine Social.
+- If you need one account per person (voting, airdrops, sanctions screening, ban enforcement),
+  this credential alone is not enough.
+
 A credential is good for at most one year (`expires`).
 
 ## What is checked
